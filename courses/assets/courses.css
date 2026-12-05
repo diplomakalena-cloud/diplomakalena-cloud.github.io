@@ -196,3 +196,9 @@ mark{background:rgba(191,149,63,.3);color:inherit;border-radius:4px;padding:0 2p
 .shot-strip img:only-child{flex-basis:100%;width:100%}
 .shot-x{top:12px}
 .chip-btn:disabled,.quiz-share:disabled{opacity:.7;cursor:progress}
+.q-body{flex:1;min-width:0}
+.q-img{display:block;width:100%;max-width:560px;height:auto;margin-top:10px;border-radius:14px;border:1px solid var(--line-g);background:#fff}
+.ans > div{min-width:0}
+.ans .parts{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px}
+.ans .parts li{position:relative;padding-inline-start:18px;font-family:var(--f-display);font-weight:700;font-size:1rem;line-height:1.7;color:#06392D}
+.ans .parts li::before{content:"";position:absolute;inset-inline-start:2px;top:.72em;width:7px;height:7px;border-radius:50%;background:#0F7A55}

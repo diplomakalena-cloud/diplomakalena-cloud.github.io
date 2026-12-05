@@ -38,12 +38,26 @@
   }
   var YES = ['صح', 'نعم'], NO = ['خطأ', 'لا'];
   function kind(a) { return YES.indexOf(a) > -1 ? 'yes' : NO.indexOf(a) > -1 ? 'no' : 'txt'; }
+  function parts(a) { return a.split('؛').map(function (p) { return p.trim(); }).filter(Boolean); }
+  function ansLabel(a) {
+    var n = parts(a).length;
+    return a.indexOf('←') > -1 ? 'الترتيب الصحيح' : n > 2 ? 'الجواب (' + n + ' خيارات)' : n === 2 ? 'الجواب (خياران)' : 'الجواب';
+  }
+  function ansHTML(a) {
+    var ps = parts(a);
+    return ps.length < 2 ? '<strong>' + esc(a) + '</strong>' : '<ul class="parts">' + ps.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+  }
+  function ansText(a) {
+    var ps = parts(a);
+    return ps.length < 2 ? a : '\n' + ps.map(function (p) { return '• ' + p; }).join('\n');
+  }
   function cardHTML(r, toks) {
     var k = kind(r.a);
     return '<article class="qc" id="r-' + r.id + '" data-a="' + esc(r.a) + '" data-c="' + esc(r.c) + '" data-u="' + r.u + '" data-z="' + esc(r.z) + '" data-qid="' + r.id + '">' +
       '<a class="r-src" href="' + r.u + '#' + r.id + '">' + esc(r.c) + ' · ' + esc(r.z) + '</a>' +
-      '<div class="qc-q"><p class="q">' + highlight(r.q, toks) + '</p></div>' +
-      '<div class="ans ' + k + '"><span class="mk"><svg class="i" aria-hidden="true"><use href="#' + (k === 'no' ? 'i-x' : 'i-check') + '"/></svg></span><div><small>الجواب</small><strong>' + esc(r.a) + '</strong>' +
+      '<div class="qc-q"><div class="q-body"><p class="q">' + highlight(r.q, toks) + '</p>' +
+      (r.img ? '<img class="q-img" src="' + r.img + '" alt="صورة السؤال" loading="lazy" decoding="async">' : '') + '</div></div>' +
+      '<div class="ans ' + k + '"><span class="mk"><svg class="i" aria-hidden="true"><use href="#' + (k === 'no' ? 'i-x' : 'i-check') + '"/></svg></span><div><small>' + ansLabel(r.a) + '</small>' + ansHTML(r.a) +
       (r.note ? '<span class="note">' + esc(r.note) + '</span>' : '') + '</div></div>' +
       '<div class="qc-act">' +
       '<button type="button" data-act="wa"><svg class="i wa" aria-hidden="true"><use href="#i-wa"/></svg>واتساب</button>' +
@@ -120,7 +134,7 @@
     };
   }
   function oneText(d) {
-    return '📘 مساق: ' + d.course + '\n\n❓ ' + d.q + '\n✅ الجواب: ' + d.a +
+    return '📘 مساق: ' + d.course + '\n\n❓ ' + d.q + '\n✅ الجواب: ' + ansText(d.a) +
       '\n\nإجابات كل أسئلة المساق مجانًا على «' + BRAND + '»:\n' + d.url;
   }
 
@@ -128,13 +142,14 @@
     return {
       quiz: sec.dataset.z,
       items: [].map.call(sec.querySelectorAll('.qc'), function (c, i) {
-        return { n: i + 1, q: c.querySelector('.q').textContent.trim(), a: c.dataset.a };
+        var note = c.querySelector('.note');
+        return { n: i + 1, q: c.querySelector('.q').textContent.trim(), a: c.dataset.a, note: note ? note.textContent.trim() : '' };
       })
     };
   }
   function quizText(course, g, url) {
     var lines = ['📘 إجابات ' + g.quiz + ' — مساق ' + course, ''];
-    g.items.forEach(function (it) { lines.push(it.n + ') ' + it.q, '✅ ' + it.a, ''); });
+    g.items.forEach(function (it) { lines.push(it.n + ') ' + it.q, '✅ ' + ansText(it.a).replace(/^\n/, ''), ''); });
     lines.push('━━━━━━━━━━', 'مجانًا من «' + BRAND + '»، إجابات كل المساقات:', url);
     return lines.join('\n');
   }
@@ -188,7 +203,7 @@
   var DISP = 'Alexandria, sans-serif', BODY = '"IBM Plex Sans Arabic", sans-serif';
   var W = 1080, H = 1350, M = 52, CW = W - M * 2;       // page + card width
   var PADC = 22, BADGE = 42, TW = CW - PADC * 2 - BADGE - 16;  // text width inside a card
-  var QF = 29, QLH = 44, AF = 29, ALH = 42, GAP = 14;
+  var QF = 29, QLH = 44, AF = 29, ALH = 42, NF = 23, NLH = 34, GAP = 14;
   var TOP = 256, BOTTOM = H - 128;                         // item area
 
   function measure(ctx, it) {
@@ -196,8 +211,15 @@
     it.ql = wrap(ctx, it.q, TW);
     it.tf = kind(it.a) !== 'txt';
     if (it.tf) it.ah = 50;
-    else { ctx.font = '700 ' + AF + 'px ' + DISP; it.al = wrap(ctx, it.a, TW - 64); it.ah = 18 + it.al.length * ALH; }
-    it.h = PADC + it.ql.length * QLH + 8 + it.ah + PADC - 4;
+    else {
+      ctx.font = '700 ' + AF + 'px ' + DISP;
+      var ps = parts(it.a);
+      it.al = ps.length < 2 ? wrap(ctx, it.a, TW - 64) : [].concat.apply([], ps.map(function (p) { return wrap(ctx, p, TW - 92).map(function (l, i) { return (i ? '  ' : '• ') + l; }); }));
+      it.ah = 18 + it.al.length * ALH;
+    }
+    ctx.font = '600 ' + NF + 'px ' + BODY;
+    it.nl = it.note ? wrap(ctx, it.note, TW) : [];
+    it.h = PADC + it.ql.length * QLH + 8 + it.ah + (it.nl.length ? 10 + it.nl.length * NLH : 0) + PADC - 4;
     return it.h;
   }
   function pack(items, limit) {
@@ -278,6 +300,10 @@
         x.fillStyle = '#0F7A55'; x.font = '800 28px ' + DISP; x.fillText('✓', tx - 18, ay + 9 + 31);
         x.font = '700 ' + AF + 'px ' + DISP; x.fillStyle = '#06392D';
         it.al.forEach(function (l, i) { x.fillText(l, tx - 58, ay + 9 + 31 + i * ALH); });
+      }
+      if (it.nl.length) {
+        x.font = '600 ' + NF + 'px ' + BODY; x.fillStyle = '#8A6420';
+        it.nl.forEach(function (l, i) { x.fillText(l, tx, ay + it.ah + 10 + 26 + i * NLH); });
       }
       y += it.h + gap;
     });

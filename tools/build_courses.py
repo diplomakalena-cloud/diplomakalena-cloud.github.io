@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "courses"
 BASE = "https://diplomakalena-cloud.github.io"
 WA = "962779283635"
-VER = "20261205g"
+VER = "20261205i"
 
 # slug, icon symbol id
 COURSES = {
@@ -54,9 +54,10 @@ ICONS = """
 """
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
-EXTRA = json.loads((ROOT / "tools" / "courses-extra.json").read_text(encoding="utf-8"))
-data["courses"] += [dict(c, id=c["key"]) for c in EXTRA["courses"]]
-ANSWER_NOTES = EXTRA["answer_notes"]
+# courses on the new platform: exact question text, answers and images (tools/import_new_platform.py)
+NEW = {c["key"]: c for c in json.loads((ROOT / "tools" / "new-platform.json").read_text(encoding="utf-8"))["courses"]}
+data["courses"] = [dict(NEW.pop(c["id"]), id=c["id"]) if c["id"] in NEW else c for c in data["courses"]]
+data["courses"] += [dict(c, id=c["key"]) for c in NEW.values()]
 lib = (ROOT / "library" / "index.html").read_text(encoding="utf-8")
 SYMBOLS = re.search(r'<svg width="0" height="0".*?</svg>', lib, re.S).group(0)
 SYMBOLS = SYMBOLS.replace("</defs>", "</defs>" + ICONS.replace("\n", ""), 1)
@@ -96,14 +97,25 @@ def kind(a):
     return "yes" if a in ("صح", "نعم") else "no" if a in ("خطأ", "لا") else "txt"
 
 
+def ans_html(a):
+    parts = [p.strip() for p in a.split("؛") if p.strip()]
+    if len(parts) < 2:
+        return f"<strong>{e(a)}</strong>"
+    return '<ul class="parts">' + "".join(f"<li>{e(p)}</li>" for p in parts) + "</ul>"
+
+
 def qcard(x, n_label):
     k = kind(x["a"])
     mk = "i-x" if k == "no" else "i-check"
     note = f'<span class="note">{e(x["note"])}</span>' if x["note"] else ""
+    img = f'<img class="q-img" src="{x["img"]}" alt="صورة السؤال" loading="lazy" decoding="async">' if x.get("img") else ""
+    n_parts = len([p for p in x["a"].split("؛") if p.strip()])
+    label = ("الترتيب الصحيح" if "←" in x["a"] else f"الجواب ({n_parts} خيارات)" if n_parts > 2
+             else "الجواب (خياران)" if n_parts == 2 else "الجواب")
     return f"""
         <article class="qc" id="{x['id']}" data-a="{e(x['a'])}">
-          <div class="qc-q"><span class="qn">{n_label}</span><p class="q">{e(x['q'])}</p></div>
-          <div class="ans {k}"><span class="mk"><svg class="i" aria-hidden="true"><use href="#{mk}"/></svg></span><div><small>الجواب</small><strong>{e(x['a'])}</strong>{note}</div></div>
+          <div class="qc-q"><span class="qn">{n_label}</span><div class="q-body"><p class="q">{e(x['q'])}</p>{img}</div></div>
+          <div class="ans {k}"><span class="mk"><svg class="i" aria-hidden="true"><use href="#{mk}"/></svg></span><div><small>{label}</small>{ans_html(x['a'])}{note}</div></div>
           <div class="qc-act">
             <button type="button" data-act="wa"><svg class="i wa" aria-hidden="true"><use href="#i-wa"/></svg>واتساب</button>
             <button type="button" data-act="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>نسخ</button>
@@ -214,10 +226,10 @@ for i, c in enumerate(data["courses"], 1):
         for qi, x in enumerate(z["questions"], 1):
             q, qn = split_note(x["question"])
             a, an = split_note(x["answer"])
-            extra = [x.get("note", "")] + [v for k, v in ANSWER_NOTES.items() if q.startswith(k)]
-            qs.append({"id": f"q{zi}-{qi}", "n": qi, "q": q, "a": a, "note": "؛ ".join(p for p in [qn, an, *extra] if p)})
+            qs.append({"id": f"q{zi}-{qi}", "n": qi, "q": q, "a": a, "img": x.get("img", ""),
+                       "note": "؛ ".join(p for p in [qn, an, x.get("note", "")] if p)})
         quizzes.append({"id": f"quiz-{zi}", "title": z["title"], "qs": qs})
-    courses.append({"i": i, "slug": slug, "icon": icon, "title": c["title"], "quizzes": quizzes, "approx": c.get("approx", False),
+    courses.append({"i": i, "slug": slug, "icon": icon, "title": c["title"], "quizzes": quizzes,
                     "nq": sum(len(z["qs"]) for z in quizzes)})
 
 total_q = sum(c["nq"] for c in courses)
@@ -234,7 +246,7 @@ bank = []
 for c in courses:
     for z in c["quizzes"]:
         for x in z["qs"]:
-            bank.append({"id": x["id"], "q": x["q"], "a": x["a"], "note": x["note"],
+            bank.append({"id": x["id"], "q": x["q"], "a": x["a"], "note": x["note"], **({"img": x["img"]} if x["img"] else {}),
                          "c": c["title"], "z": z["title"], "u": f"/courses/{c['slug']}/"})
 
 cards = "".join(f"""
@@ -346,7 +358,7 @@ for idx, c in enumerate(courses):
       {FIELD.format(id="pageFinder", ph="دوّر على سؤال بهالمساق")}
       {'<nav class="quiz-tabs" aria-label="اختبارات المساق">' + ''.join(tabs) + '</nav>' if multi else ''}
     </div>
-    <p class="tip"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>{'صياغة الأسئلة هون مختصرة، فدوّر على سؤالك بكلماته الأساسية واختار الجواب حسب نصّه.' if c['approx'] else 'اختار الجواب حسب نصّه، لأن ترتيب الخيارات بيتغير.'}</p>
+    <p class="tip"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>اختار الجواب حسب نصّه، لأن ترتيب الخيارات بيتغير.</p>
     <p class="r-empty no-hit" id="noHit">ما في سؤال بهالكلمات بهالمساق. جرّب <a href="/courses/">البحث بكل المساقات</a>.</p>
     {''.join(secs)}
     {pager}
