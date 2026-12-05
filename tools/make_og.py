@@ -49,7 +49,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for it in items:
-            q = urlencode({"t": it["t"], "n": it["n"]})
+            q = urlencode({"t": it["t"], "n": it["n"], "m": it.get("m", "")})
             png = Path(tmp) / f"{it['slug']}.png"
             subprocess.run([
                 browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",

@@ -62,7 +62,8 @@
     h1.innerHTML = '<span class="foil"></span>'; h1.firstChild.textContent = t;
     sub.innerHTML = '<b>' + count + '</b>، كل سؤال بجوابه الصحيح';
   } else {
-    sub.innerHTML = '<b>' + count + '</b> من 10 مساقات، كل سؤال بجوابه الصحيح';
+    var m = +p.get('m') || 10;
+    sub.innerHTML = '<b>' + count + '</b> من ' + m + (m > 10 ? ' مساقًا' : ' مساقات') + '، كل سؤال بجوابه الصحيح';
   }
   document.fonts.ready.then(function () {
     var size = 66;

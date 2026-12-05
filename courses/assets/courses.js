@@ -36,7 +36,8 @@
     var q = new URLSearchParams(location.search).get('q');
     if (q) { input.value = q; field.classList.add('has'); onInput(q); }
   }
-  function kind(a) { return a === 'صح' ? 'yes' : a === 'خطأ' ? 'no' : 'txt'; }
+  var YES = ['صح', 'نعم'], NO = ['خطأ', 'لا'];
+  function kind(a) { return YES.indexOf(a) > -1 ? 'yes' : NO.indexOf(a) > -1 ? 'no' : 'txt'; }
   function cardHTML(r, toks) {
     var k = kind(r.a);
     return '<article class="qc" id="r-' + r.id + '" data-a="' + esc(r.a) + '" data-c="' + esc(r.c) + '" data-u="' + r.u + '" data-z="' + esc(r.z) + '" data-qid="' + r.id + '">' +
@@ -193,7 +194,7 @@
   function measure(ctx, it) {
     ctx.font = '600 ' + QF + 'px ' + BODY;
     it.ql = wrap(ctx, it.q, TW);
-    it.tf = it.a === 'صح' || it.a === 'خطأ';
+    it.tf = kind(it.a) !== 'txt';
     if (it.tf) it.ah = 50;
     else { ctx.font = '700 ' + AF + 'px ' + DISP; it.al = wrap(ctx, it.a, TW - 64); it.ah = 18 + it.al.length * ALH; }
     it.h = PADC + it.ql.length * QLH + 8 + it.ah + PADC - 4;
@@ -268,7 +269,7 @@
       it.ql.forEach(function (l, i) { x.fillText(l, tx, y + PADC + 28 + i * QLH); });
       var ay = y + PADC + it.ql.length * QLH + 8;
       if (it.tf) {
-        var yes = it.a === 'صح', label = (yes ? '✓  ' : '✗  ') + it.a;
+        var yes = kind(it.a) === 'yes', label = (yes ? '✓  ' : '✗  ') + it.a;
         x.font = '800 30px ' + DISP; var pw = x.measureText(label).width + 48;
         rrect(x, tx - pw, ay, pw, 50, 25); x.fillStyle = yes ? '#0F7A55' : '#B23B2E'; x.fill();
         x.fillStyle = '#FFFFFF'; x.fillText(label, tx - 24, ay + 36);

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "courses"
 BASE = "https://diplomakalena-cloud.github.io"
 WA = "962779283635"
-VER = "20261205f"
+VER = "20261205g"
 
 # slug, icon symbol id
 COURSES = {
@@ -32,6 +32,7 @@ COURSES = {
     127: ("differentiated-instruction", "c-layers"),
     118: ("virtual-classrooms", "c-screen"),
     337: ("behavior-management", "c-heart"),
+    "steam": ("steam", "c-atom"),
 }
 
 ICONS = """
@@ -48,10 +49,14 @@ ICONS = """
 <symbol id="c-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="15.5" y="4.5" width="3" height="13.5" rx=".8"/></symbol>
 <symbol id="c-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/></symbol>
 <symbol id="c-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/><path d="m10.5 8.3 4 2.2-4 2.2z"/></symbol>
+<symbol id="c-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></symbol>
 <symbol id="c-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
 """
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
+EXTRA = json.loads((ROOT / "tools" / "courses-extra.json").read_text(encoding="utf-8"))
+data["courses"] += [dict(c, id=c["key"]) for c in EXTRA["courses"]]
+ANSWER_NOTES = EXTRA["answer_notes"]
 lib = (ROOT / "library" / "index.html").read_text(encoding="utf-8")
 SYMBOLS = re.search(r'<svg width="0" height="0".*?</svg>', lib, re.S).group(0)
 SYMBOLS = SYMBOLS.replace("</defs>", "</defs>" + ICONS.replace("\n", ""), 1)
@@ -83,8 +88,12 @@ def z_count(n):
     return num_ar(n, "اختبار واحد", "اختباران", "اختبارات", "اختبارًا")
 
 
+def c_word(n):
+    return "مساقات" if 3 <= n <= 10 else "مساقًا"
+
+
 def kind(a):
-    return "yes" if a == "صح" else "no" if a == "خطأ" else "txt"
+    return "yes" if a in ("صح", "نعم") else "no" if a in ("خطأ", "لا") else "txt"
 
 
 def qcard(x, n_label):
@@ -205,9 +214,10 @@ for i, c in enumerate(data["courses"], 1):
         for qi, x in enumerate(z["questions"], 1):
             q, qn = split_note(x["question"])
             a, an = split_note(x["answer"])
-            qs.append({"id": f"q{zi}-{qi}", "n": qi, "q": q, "a": a, "note": "؛ ".join(p for p in (qn, an) if p)})
+            extra = [x.get("note", "")] + [v for k, v in ANSWER_NOTES.items() if q.startswith(k)]
+            qs.append({"id": f"q{zi}-{qi}", "n": qi, "q": q, "a": a, "note": "؛ ".join(p for p in [qn, an, *extra] if p)})
         quizzes.append({"id": f"quiz-{zi}", "title": z["title"], "qs": qs})
-    courses.append({"i": i, "slug": slug, "icon": icon, "title": c["title"], "quizzes": quizzes,
+    courses.append({"i": i, "slug": slug, "icon": icon, "title": c["title"], "quizzes": quizzes, "approx": c.get("approx", False),
                     "nq": sum(len(z["qs"]) for z in quizzes)})
 
 total_q = sum(c["nq"] for c in courses)
@@ -254,7 +264,7 @@ hub_body = f"""
           {FIELD.format(id="hubFinder", ph="دوّر على سؤالك… مثلًا: التعزيز السلبي")}
         </div>
         <div class="hx-foot">
-          <span class="facts"><span><b>{len(courses)}</b> مساقات</span><span><b>{total_q}</b> سؤالًا بإجاباتها</span><span>محدّثة {VERIFIED_AR}</span></span>
+          <span class="facts"><span><b>{len(courses)}</b> {c_word(len(courses))}</span><span><b>{total_q}</b> سؤالًا بإجاباتها</span><span>محدّثة {VERIFIED_AR}</span></span>
           <button class="chip-btn" type="button" data-share-page><svg class="i wa" aria-hidden="true"><use href="#i-wa"/></svg>ابعثها لزملائك</button>
         </div>
       </div>
@@ -276,7 +286,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "index.html").write_text(render({
     "title": "إجابات اختبارات المساقات الجانبية مجانًا | دبلومك علينا",
     "ogtitle": "إجابات المساقات الجانبية، مجانًا لكل المعلمين",
-    "desc": f"إجابات {total_q} سؤالًا من اختبارات {len(courses)} مساقات جانبية على منصة أكاديمية الملكة رانيا. اكتب كلمتين من السؤال وخذ الجواب فورًا.",
+    "desc": f"إجابات {total_q} سؤالًا من اختبارات {len(courses)} {c_word(len(courses))} جانبية على منصة أكاديمية الملكة رانيا. اكتب كلمتين من السؤال وخذ الجواب فورًا.",
     "url": hub_url, "ld": hub_ld, "og": "courses",
 }, hub_body), encoding="utf-8")
 
@@ -336,7 +346,7 @@ for idx, c in enumerate(courses):
       {FIELD.format(id="pageFinder", ph="دوّر على سؤال بهالمساق")}
       {'<nav class="quiz-tabs" aria-label="اختبارات المساق">' + ''.join(tabs) + '</nav>' if multi else ''}
     </div>
-    <p class="tip"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>اختار الجواب حسب نصّه، لأن ترتيب الخيارات بيتغير.</p>
+    <p class="tip"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>{'صياغة الأسئلة هون مختصرة، فدوّر على سؤالك بكلماته الأساسية واختار الجواب حسب نصّه.' if c['approx'] else 'اختار الجواب حسب نصّه، لأن ترتيب الخيارات بيتغير.'}</p>
     <p class="r-empty no-hit" id="noHit">ما في سؤال بهالكلمات بهالمساق. جرّب <a href="/courses/">البحث بكل المساقات</a>.</p>
     {''.join(secs)}
     {pager}
@@ -352,5 +362,5 @@ for idx, c in enumerate(courses):
     }, body), encoding="utf-8")
 
 (OUT / "assets" / "og").mkdir(parents=True, exist_ok=True)
-(ROOT / "tools" / "og-list.json").write_text(json.dumps([{"slug": "courses", "t": "", "n": total_q}] + [{"slug": c["slug"], "t": c["title"], "n": c["nq"]} for c in courses], ensure_ascii=False), encoding="utf-8")
+(ROOT / "tools" / "og-list.json").write_text(json.dumps([{"slug": "courses", "t": "", "n": total_q, "m": len(courses)}] + [{"slug": c["slug"], "t": c["title"], "n": c["nq"]} for c in courses], ensure_ascii=False), encoding="utf-8")
 print(f"wrote hub + {len(courses)} course pages, {total_q} questions")
