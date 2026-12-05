@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>og</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600&display=block" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1200px;height:630px;overflow:hidden;background:#00211C}
+  .og{position:relative;width:1200px;height:630px;overflow:hidden;color:#F5EFE0;font-family:'IBM Plex Sans Arabic',sans-serif;
+    background:radial-gradient(70% 80% at 100% 0%,rgba(191,149,63,.38),transparent 60%),radial-gradient(60% 70% at 0% 100%,rgba(0,120,100,.4),transparent 65%),linear-gradient(160deg,#0B4136,#00211C 75%)}
+  .orb{position:absolute;inset:0;width:100%;height:100%}
+  .orb path{fill:none;stroke:rgba(191,149,63,.32);stroke-width:1.5}
+  .copy{position:absolute;top:64px;right:72px;width:610px}
+  .logo{height:92px;width:auto;display:block;margin-bottom:34px}
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:99px;font-size:22px;font-weight:600;color:#F3DFA2;
+    background:rgba(191,149,63,.15);border:1px solid rgba(243,223,162,.3)}
+  .pill::before{content:"";width:9px;height:9px;border-radius:50%;background:#F3DFA2}
+  .kick{font-family:Alexandria,sans-serif;font-weight:700;font-size:34px;color:rgba(245,239,224,.85);margin-top:22px}
+  h1{font-family:Alexandria,sans-serif;font-weight:900;font-size:66px;line-height:1.25;margin-top:14px}
+  .foil{background:linear-gradient(115deg,#AA771C 0%,#BF953F 20%,#FCF6BA 42%,#B38728 60%,#FBF5B7 80%,#AA771C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.1em}
+  .sub{margin-top:18px;font-size:27px;font-weight:500;color:rgba(245,239,224,.8)}
+  .sub b{font-family:Alexandria,sans-serif;color:#F3DFA2;font-weight:800}
+  .mock{position:absolute;left:70px;top:96px;width:400px}
+  .card{background:#FFFCF6;border-radius:26px;padding:24px 24px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+  .card + .card{margin-top:20px;margin-right:46px;transform:rotate(-2.5deg)}
+  .card:first-child{transform:rotate(2deg)}
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:rgba(191,149,63,.18);color:#8A6420;font-family:Alexandria,sans-serif;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+  .bars{flex:1}
+  .bar{height:12px;border-radius:6px;background:#E3DCCB;margin-top:6px}
+  .bar + .bar{margin-top:12px}
+  .ans{margin-top:18px;display:inline-flex;align-items:center;gap:10px;padding:9px 20px;border-radius:99px;font-family:Alexandria,sans-serif;font-weight:800;font-size:26px;color:#fff;background:#0F7A55}
+  .ans.box{display:flex;border-radius:16px;background:#DCEFE5;color:#06392D;font-size:22px;font-weight:700}
+  .ans.box i{font-style:normal;color:#0F7A55}
+  .url{position:absolute;bottom:34px;right:72px;font-family:Alexandria,sans-serif;font-weight:700;font-size:22px;color:#F3DFA2;direction:ltr}
+</style>
+</head>
+<body>
+<div class="og">
+  <svg class="orb" viewBox="0 0 1200 630" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 170 C 320 40, 820 70, 1240 300"/><path d="M-40 600 C 380 400, 840 430, 1240 160"/></svg>
+  <div class="copy">
+    <img class="logo" src="/logo.webp" alt="">
+    <span class="pill">مجانًا لكل المعلمين</span>
+    <p class="kick" id="kick" hidden>إجابات مساق</p>
+    <h1 id="h1">إجابات <span class="foil">المساقات الجانبية</span></h1>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="card"><div class="row"><span class="num">1</span><div class="bars"><div class="bar" style="width:100%"></div><div class="bar" style="width:72%"></div></div></div><span class="ans">✓ صح</span></div>
+    <div class="card"><div class="row"><span class="num">2</span><div class="bars"><div class="bar" style="width:94%"></div><div class="bar" style="width:58%"></div></div></div><span class="ans box"><i>✓</i> الجواب الصحيح</span></div>
+  </div>
+  <div class="url">diplomakalena-cloud.github.io/courses</div>
+</div>
+<script>
+  var p = new URLSearchParams(location.search), t = p.get('t'), n = +p.get('n') || 0;
+  var count = n > 10 ? n + ' سؤالًا' : n + ' أسئلة';
+  var h1 = document.getElementById('h1'), sub = document.getElementById('sub');
+  if (t) {
+    document.getElementById('kick').hidden = false;
+    h1.innerHTML = '<span class="foil"></span>'; h1.firstChild.textContent = t;
+    sub.innerHTML = '<b>' + count + '</b>، كل سؤال بجوابه الصحيح';
+  } else {
+    sub.innerHTML = '<b>' + count + '</b> من 10 مساقات، كل سؤال بجوابه الصحيح';
+  }
+  document.fonts.ready.then(function () {
+    var size = 66;
+    while (h1.scrollHeight > size * 1.25 * 2 + 12 && size > 40) { size -= 2; h1.style.fontSize = size + 'px'; }
+    document.body.setAttribute('data-ready', '1');
+  });
+</script>
+</body>
+</html>
