@@ -33,6 +33,8 @@ COURSES = {
     118: ("virtual-classrooms", "c-screen"),
     337: ("behavior-management", "c-heart"),
     "steam": ("steam", "c-atom"),
+    "prompt-engineering": ("prompt-engineering", "c-prompt"),
+    "inclusive-education": ("inclusive-education", "c-people"),
 }
 
 ICONS = """
@@ -50,6 +52,8 @@ ICONS = """
 <symbol id="c-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/></symbol>
 <symbol id="c-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/><path d="m10.5 8.3 4 2.2-4 2.2z"/></symbol>
 <symbol id="c-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></symbol>
+<symbol id="c-prompt" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15h4.5"/></symbol>
+<symbol id="c-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.2 14.1a4.5 4.5 0 0 1 5.3 4.9"/></symbol>
 <symbol id="c-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
 """
 

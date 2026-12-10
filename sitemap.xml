@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://diplomakalena-cloud.github.io/courses/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://diplomakalena-cloud.github.io/courses/ai-in-education/</loc>
@@ -55,5 +55,13 @@
   <url>
     <loc>https://diplomakalena-cloud.github.io/courses/steam/</loc>
     <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://diplomakalena-cloud.github.io/courses/prompt-engineering/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://diplomakalena-cloud.github.io/courses/inclusive-education/</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
 </urlset>
