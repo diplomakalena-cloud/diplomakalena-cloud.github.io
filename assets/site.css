@@ -20,6 +20,7 @@
   --gold:#BF953F; --gold-hi:#F3DFA2;
   --ink:#F5EFE0; --muted:rgba(245,239,224,.74); --faint:rgba(245,239,224,.58);
   --line:rgba(191,149,63,.24);
+  --plat:linear-gradient(115deg,#7f8c95 0%,#c9d3d8 20%,#ffffff 42%,#9eacb4 60%,#eef3f5 80%,#7f8c95 100%);
   --foil:linear-gradient(115deg,#AA771C 0%,#BF953F 20%,#FCF6BA 42%,#B38728 60%,#FBF5B7 80%,#AA771C 100%);
   --f-display:'Alexandria',system-ui,sans-serif;
   --f-body:'IBM Plex Sans Arabic',system-ui,sans-serif;
@@ -637,8 +638,7 @@ section.light{background:#F3EDE0;color:var(--ink);color-scheme:light;
 /* quieter badge for the premium card; the basic one carries the gold */
 .plan-badge.alt{background:#04302a;color:var(--gold-hi);border:1px solid rgba(191,149,63,.45);box-shadow:none}
 /* premium card: platinum, so it reads as premium while the gold basic card stays the lead */
-#plan-premium{--plat:linear-gradient(115deg,#7f8c95 0%,#c9d3d8 20%,#ffffff 42%,#9eacb4 60%,#eef3f5 80%,#7f8c95 100%);
-  border:2px solid transparent;
+#plan-premium{border:2px solid transparent;
   background:radial-gradient(120% 70% at 100% 0%,rgba(205,222,230,.16),transparent 55%) padding-box,linear-gradient(170deg,#123b43,#05201f 72%) padding-box,var(--plat) border-box;
   box-shadow:0 50px 100px -40px rgba(0,0,0,.85),0 0 60px -30px rgba(220,235,240,.45)}
 #plan-premium .plan-badge.alt{background:var(--plat);background-size:200% 100%;color:#18232a;border:0;box-shadow:0 8px 18px -8px rgba(220,235,240,.6)}
@@ -740,3 +740,7 @@ html{overflow-x:clip}
 /* the bubble grows upward from the firefly, so it never sits on the card it is pointing at */
 .ff-say{top:auto;bottom:-14px;border-radius:14px 14px 4px 14px;transform-origin:100% 90%}
 .ff.r .ff-say{border-radius:14px 14px 14px 4px;transform-origin:0 90%}
+/* premium column of the comparison table: platinum, to match the premium card */
+.cmp-head .plat{--foil-text:linear-gradient(115deg,#c9d3d8 0%,#ffffff 30%,#dce4e8 55%,#ffffff 80%,#c9d3d8 100%)}
+.cmp-row .c.p svg,.cmp-row .c.p.yes svg{color:#c9d3d8}
+.cmp-row .c.p b{color:#eef3f5}
