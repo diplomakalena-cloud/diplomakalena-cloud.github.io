@@ -636,6 +636,18 @@ section.light{background:#F3EDE0;color:var(--ink);color-scheme:light;
 /* ================= Round 2 ================= */
 /* quieter badge for the premium card; the basic one carries the gold */
 .plan-badge.alt{background:#04302a;color:var(--gold-hi);border:1px solid rgba(191,149,63,.45);box-shadow:none}
+/* premium card: platinum, so it reads as premium while the gold basic card stays the lead */
+#plan-premium{--plat:linear-gradient(115deg,#7f8c95 0%,#c9d3d8 20%,#ffffff 42%,#9eacb4 60%,#eef3f5 80%,#7f8c95 100%);
+  border:2px solid transparent;
+  background:radial-gradient(120% 70% at 100% 0%,rgba(205,222,230,.16),transparent 55%) padding-box,linear-gradient(170deg,#123b43,#05201f 72%) padding-box,var(--plat) border-box;
+  box-shadow:0 50px 100px -40px rgba(0,0,0,.85),0 0 60px -30px rgba(220,235,240,.45)}
+#plan-premium .plan-badge.alt{background:var(--plat);background-size:200% 100%;color:#18232a;border:0;box-shadow:0 8px 18px -8px rgba(220,235,240,.6)}
+#plan-premium .foil{--foil-text:var(--plat)}
+#plan-premium .inst{background:rgba(220,235,240,.06);border-color:rgba(220,235,240,.25)}
+#plan-premium .inst svg,#plan-premium .ticks li svg{color:#c9d3d8}
+#plan-premium .inst b{color:#eef3f5}
+#plan-premium .btn-ghost{border-color:rgba(230,240,244,.55);color:#eef3f5;background:rgba(5,32,31,.5)}
+#plan-premium .btn-ghost:hover{border-color:#fff;color:#fff}
 .plan-note{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;line-height:1.75;color:var(--gold-hi)}
 .plan-note svg{margin-top:6px;color:var(--gold);font-size:1rem}
 .cmp-row .c.yes svg{color:var(--gold-hi)}
